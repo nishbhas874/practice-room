@@ -77,6 +77,21 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(
 .partial{color:var(--sub);font-style:italic;min-height:1.5em}
 .go{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
 .note{font-size:14px;color:var(--sub);margin-top:8px}
+.conv{margin-top:14px;padding-top:12px;border-top:1px solid rgba(16,20,24,.2);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:600;font-size:15px}
+.conv label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.conv input{width:20px;height:20px;accent-color:#101418}
+.conv select{width:auto;padding:6px 10px}
+.round{flex-basis:100%;font-weight:700}
+.coach{margin-top:16px;border:2px solid var(--y);border-radius:18px;padding:16px 18px}
+.chead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chead h3{font-size:19px}
+.cbody{margin-top:10px}
+.cbody .open{font-size:18px;font-weight:700;line-height:1.35;margin:4px 0 10px}
+.cbody h4{margin:12px 0 4px;font-size:14px}
+.cbody ol,.cbody ul{margin:0;padding-left:20px}
+.cbody li{margin:3px 0}
+.nlab{font-weight:700;display:block;margin:14px 0 6px}
+#notes{min-height:90px;resize:vertical}
 .inst{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:2px solid var(--y);border-radius:14px;padding:12px 14px;font-size:15px}
 .inst div{flex:1 1 260px}
 </style>
@@ -132,6 +147,18 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(
         <button id="speakQ">Read it aloud</button>
         <button id="genQ">New AI question</button>
       </div>
+      <div class="conv">
+        <label><input type="checkbox" id="convOn"> Live conversation: the AI asks follow-ups</label>
+        <span><select id="convN" aria-label="Rounds"><option value="3">3 rounds</option><option value="5" selected>5 rounds</option><option value="8">8 rounds</option></select></span>
+        <div class="round" id="round"></div>
+      </div>
+    </div>
+
+    <div class="coach" id="coach">
+      <div class="chead"><h3>Reading pane</h3><div class="row" style="gap:6px"><button id="thinkBtn">Help me think</button><button id="coachToggle">Hide plan</button></div></div>
+      <div id="coachBody" class="cbody"><p class="muted small">Click “Help me think” for an answer plan for this question: an opening line, a structure, points from your background, and pitfalls to avoid. Read from it while you answer, or hide it to test yourself.</p></div>
+      <label for="notes" class="nlab">My notes for this mode</label>
+      <textarea id="notes" placeholder="Your own talking points, numbers or a script to read from. Saved in this browser, separately for each mode."></textarea>
     </div>
 
     <div class="tx">
@@ -416,6 +443,7 @@ async function stop(){
  if(S.sr){S.srOn=false;try{S.sr.stop();}catch(e){}}
  $('#partial').textContent='';
  $('#startBtn').disabled=false;$('#stopBtn').disabled=true;$('#reviewBtn').disabled=false;$('#handBtn').disabled=false;
+ if($('#convOn').checked)setTimeout(convNext,2200);
 }
 function showReplay(){if(!S.blob)return;const r=$('#replay');r.src=URL.createObjectURL(S.blob);r.hidden=false;$('#live').hidden=true;$('#ph').hidden=true;}
 
@@ -487,7 +515,7 @@ ${S.profile.about||DEF_ABOUT}
 AUDIENCE / TARGET:
 ${target}
 
-PROMPT (${q[0]}): ${q[1]}
+PROMPT (${q[0]}): ${q[1]}${q[0]==='Live conversation'?'\nThis was a live multi-question conversation; the transcript below is Q/A pairs. Judge the whole exchange, especially how well the speaker handled follow-ups and challenges. For better_answer, rewrite the weakest answer and begin with the question it answers.':''}
 
 ANSWER TRANSCRIPT (speech-to-text, may contain small transcription errors):
 """${t}"""
@@ -509,18 +537,25 @@ function setBusy(msg){$('#results').hidden=false;$('#resBody').innerHTML='<div c
 function showErr(msg){$('#results').hidden=false;$('#resBody').innerHTML='<p class="err">'+esc(msg)+'</p>';}
 
 async function review(){
- const t=$('#trans').value.trim();
- if(t.split(/\s+/).length<15){showErr('The transcript is too short to review. Speak (or type) a full answer first.');return;}
+ let t=$('#trans').value.trim();let q=S.q;let ans=t;let secs=S.secs||0;
+ const isConv=$('#convOn').checked&&S.conv.turns.length>0;
+ if(isConv){
+  const T=[...S.conv.turns];if(t)T.push({q:S.q[1],a:t,secs:Math.round(S.secs||0)});
+  t=T.map((x,i)=>'Q'+(i+1)+': '+x.q+'\nA'+(i+1)+': '+x.a).join('\n\n');
+  ans=T.map(x=>x.a).join(' ');secs=T.reduce((a,x)=>a+(x.secs||0),0);
+  q=['Live conversation',T[0].q+(T.length>1?' (+'+(T.length-1)+' follow-ups)':'')];
+ }
+ if(ans.split(/\s+/).length<15){showErr('The transcript is too short to review. Speak (or type) a full answer first.');return;}
  if(!aiKey()){handOffMsg();return;}
  $('#reviewBtn').disabled=true;
- const m=metrics(t,S.secs||0);
+ const m=metrics(ans,secs);
  setBusy('Pulling still frames from your video…');
  let imgs=[];
  try{const lim=await S.sample.limits?.();if(!lim||lim.images)imgs=await frames(S.blob);}catch(e){}
  setBusy('The panel is reviewing your answer…');
  let r;
  try{
-  const p=prompt(S.q,t,m,imgs.length>0);
+  const p=prompt(q,t,m,imgs.length>0);
   const opts={modelTier:'complex'};if(imgs.length)opts.images=imgs;
   if(S.sample.json)r=await S.sample.json(p,opts);
   else{const a=await S.sample(p,opts);r=JSON.parse(a.text.slice(a.text.indexOf('{'),a.text.lastIndexOf('}')+1));}
@@ -528,7 +563,8 @@ async function review(){
   $('#reviewBtn').disabled=false;
   showErr(e?.code==='bad_key'?'Anthropic rejected the API key. Check it under My profile.':e?.code==='not_granted'?'You declined access to Claude for this page, so the panel cannot run.':e?.code==='rate_limited'?'Too many reviews in a short time. Wait a minute and try again.':'The review did not come back properly. Try again.');return;
  }
- const sess={at:S.cur?.at||Date.now(),mode:S.cur?.mode||$('#qMode').value,q:S.q,transcript:t,metrics:m,result:r,video:S.cur?.video||null};
+ const sess={at:S.cur?.at||Date.now(),mode:S.cur?.mode||$('#qMode').value,q,transcript:t,metrics:m,result:r,video:S.cur?.video||null};
+ if(isConv){S.conv.turns=[];roundLabel();}
  renderResult(sess);
  $('#reviewBtn').disabled=false;
  save(sess);
@@ -682,6 +718,76 @@ S.db.collection('sessions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.ses
 $('#apiKey').value=aiKey()?'••••••••••••':'';$('#model').value=aiModel();
 $('#saveKey').onclick=()=>{const v=$('#apiKey').value.trim();try{if(v&&!v.startsWith('••'))localStorage.setItem('ipr-key',v);localStorage.setItem('ipr-model',$('#model').value);}catch(e){}$('#apiKey').value=aiKey()?'••••••••••••':'';$('#keyMsg').textContent=aiKey()?'Saved in this browser. The review panel is ready.':'No key saved.';};
 $('#delKey').onclick=()=>{try{localStorage.removeItem('ipr-key');}catch(e){}$('#apiKey').value='';$('#keyMsg').textContent='Key removed from this browser.';};
+/* live conversation */
+S.conv={turns:[]};
+const convN=()=>parseInt($('#convN').value,10)||5;
+function roundLabel(){
+ const on=$('#convOn').checked,n=S.conv.turns.length;
+ $('#round').textContent=on?('Round '+Math.min(n+1,convN())+' of '+convN()+(n>=convN()?' · done: click Finish & review':'')):'';
+ $('#reviewBtn').textContent=on&&n?'Finish & review conversation':'Send to review panel';
+}
+async function convNext(){
+ const a=$('#trans').value.trim();if(!a)return;
+ S.conv.turns.push({q:S.q[1],a,secs:Math.round(S.secs||0)});
+ roundLabel();
+ if(S.conv.turns.length>=convN()){$('#camNote').textContent='All rounds done. Click “Finish & review conversation” for the panel’s verdict on the whole exchange.';return;}
+ if(!aiKey()){$('#camNote').textContent='Live conversation needs your Anthropic API key (My profile). Your answers so far are kept.';return;}
+ const md=curMode();
+ $('#qText').textContent='Thinking of the next question…';$('#qHint').textContent='';
+ const hist=S.conv.turns.map((x,i)=>'Q'+(i+1)+': '+x.q+'\nA'+(i+1)+': '+x.a).join('\n\n');
+ const p=`You are playing the other side in a spoken practice session: ${md.kind}.
+YOU ARE: ${md.target||S.profile.role||DEF_ROLE}
+SPEAKER PROFILE: ${S.profile.about||DEF_ABOUT||'not given'}
+CONVERSATION SO FAR:
+${hist}
+
+Ask the next single question exactly as this person would say it out loud. Usually probe the last answer: ask for a specific example, a number, evidence, how it would work in practice, or raise the objection a sceptic would. Now and then move on to a new relevant topic, such as: ${ALL().map(x=>x[1]).slice(0,5).join(' | ')}. Under 45 words. No praise, no preamble.
+Return ONLY JSON: {"question":"...","testing":"one short line on what you are testing, for the speaker's coach"}`;
+ try{
+  const r=await S.sample.json(p,{});
+  showQ([S.q?.[0]||'Follow-up',r.question,'']);
+  S.testing=r.testing||'';
+  $('#trans').value='';$('#partial').textContent='';S.secs=0;$('#clock').textContent='0:00';S.cur=null;
+  $('#coachBody').innerHTML='<p class="muted small">New question. Click “Help me think” for a plan'+(S.testing?' · The interviewer is testing: '+esc(S.testing):'')+'</p>';
+  S.tts?.speak(r.question).catch(()=>{});
+  $('#camNote').textContent='Next question is up. Press Start answer when ready.';
+ }catch(e){showQ(S.q);$('#camNote').textContent=e?.code==='bad_key'?'Anthropic rejected the API key. Check it under My profile.':'Could not get the next question. Press Stop again or click Next for a set question.';}
+}
+$('#convOn').onchange=()=>{S.conv.turns=[];roundLabel();if($('#convOn').checked&&!aiKey())$('#camNote').textContent='Live conversation needs your Anthropic API key, under My profile.';};
+$('#convN').onchange=roundLabel;
+
+/* reading pane */
+let coachShown=true;
+$('#coachToggle').onclick=()=>{coachShown=!coachShown;$('#coachBody').hidden=!coachShown;$('#coachToggle').textContent=coachShown?'Hide plan':'Show plan';};
+function li(arr){return (arr||[]).map(x=>'<li>'+esc(x)+'</li>').join('');}
+$('#thinkBtn').onclick=async()=>{
+ if(!S.q)return;
+ if(!aiKey()){$('#coachBody').innerHTML='<p><b>Tip:</b> '+esc(S.q[2]||'Lead with your answer, give two or three reasons with one real example, then close with a clear next step.')+'</p><p class="muted small">Add your Anthropic API key under My profile for a full AI answer plan.</p>';return;}
+ const b=$('#thinkBtn');b.disabled=true;b.textContent='Thinking…';
+ const md=curMode();
+ const p=`Help a speaker prepare to answer this out loud: ${md.kind}.
+AUDIENCE: ${md.target||S.profile.role||DEF_ROLE}
+SPEAKER PROFILE: ${S.profile.about||DEF_ABOUT||'not given'}
+QUESTION: ${S.q[1]}
+${S.testing?'WHAT THE QUESTIONER IS TESTING: '+S.testing:''}
+Build a plan the speaker can glance at while talking. Use only facts from the profile; never invent clients, numbers or credentials (write "[your example]" where they must supply one). Short lines, spoken style.
+Return ONLY JSON: {"opening":"the first sentence to say, answer-first","structure":["3-5 steps in order"],"points":["3-5 points to make, using the speaker's real background"],"phrases":["2-3 strong lines to use"],"avoid":["2-3 pitfalls"]}`;
+ try{
+  const r=await S.sample.json(p,{});
+  $('#coachBody').innerHTML='<div class="open">'+esc(r.opening||'')+'</div>'+
+   '<h4>Structure</h4><ol>'+li(r.structure)+'</ol><h4>Points to make</h4><ul>'+li(r.points)+'</ul>'+
+   '<h4>Lines to use</h4><ul>'+li(r.phrases)+'</ul><h4>Avoid</h4><ul>'+li(r.avoid)+'</ul>';
+  coachShown=true;$('#coachBody').hidden=false;$('#coachToggle').textContent='Hide plan';
+ }catch(e){$('#coachBody').innerHTML='<p class="err">'+(e?.code==='bad_key'?'Anthropic rejected the API key. Check it under My profile.':'The plan did not come back. Try again.')+'</p>';}
+ b.disabled=false;b.textContent='Help me think';
+};
+const notesKey=()=>'ipr-notes-'+$('#qMode').value;
+function loadNotes(){try{$('#notes').value=localStorage.getItem(notesKey())||'';}catch(e){}}
+$('#notes').oninput=()=>{try{localStorage.setItem(notesKey(),$('#notes').value);}catch(e){}};
+$('#qMode').addEventListener('change',()=>{loadNotes();S.conv.turns=[];roundLabel();});
+$('#nextQ').addEventListener('click',()=>{$('#coachBody').innerHTML='<p class="muted small">Click “Help me think” for an answer plan for this question.</p>';});
+loadNotes();roundLabel();
+
 /* every recording is kept, reviewed or not */
 async function autoSave(){
  if(!S.blob)return;
