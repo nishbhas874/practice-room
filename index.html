@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview practice room</title>
+<meta name="claude:search" content="A private practice room for job interviews and business pitches. Pick a mode (job interview, pitch to a bank, pitch to a partner firm, board briefing or networking introduction); a voice reads the prompt, you answer on camera while your words are transcribed, then a five-member AI review panel scores you and coaches you. Sessions are saved with video, scores and feedback to track progress. Similar to an AI interview simulator or pitch coach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#4a5560,#a7b1bb);--line:light-dark(#dde2e7,#2a323a);--card:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yi:#101418;--red:light-dark(#b42318,#ff8a7a);--ok:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,select,textarea,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.hot{background:var(--y);color:var(--yi);border-color:var(--y)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+select,textarea,input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--sub)}.small{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+header h1{font-size:clamp(26px,3.4vw,40px);font-weight:800}
+nav{display:flex;gap:8px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="band" style="padding-block:18px">
+  <div class="wrap">
+    <div>
+      <h1>Interview practice room</h1>
+      <div class="muted small">Answer on camera, then get scored by an AI review panel.</div>
+    </div>
+    <nav>
+      <a href="#practice" id="nav-practice">Practice</a>
+      <a href="#history" id="nav-history">My progress</a>
+      <a href="#profile" id="nav-profile">My profile</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.cam{position:relative;background:#0b0f13;border-radius:18px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center;color:#cfd6dd}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.cam .ph svg{width:120px;height:120px;margin:0 auto 10px;display:block}
+.rec{position:absolute;top:14px;left:14px;background:#d92d20;color:#fff;font-weight:700;font-size:14px;padding:4px 10px;border-radius:99px}
+.clock{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;padding:4px 12px;border-radius:99px;font-variant-numeric:tabular-nums}
+.camrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qcard{background:var(--y);color:var(--yi);border-radius:18px;padding:22px}
+.qcard .cat{font-weight:700;font-size:14px}
+.qcard h2{font-size:clamp(20px,2.2vw,26px);font-weight:800;margin:8px 0 14px;line-height:1.25}
+.qcard .hint{font-size:15px}
+.qcard button{background:#fff;border-color:#fff;color:#101418}
+.qcard button.pri{background:#101418;color:#fff;border-color:#101418}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.qcard select{background:#fff;color:#101418;border-color:#fff}
+.tx{margin-top:16px}
+.tx label{font-weight:700;display:block;margin-bottom:6px}
+.tx textarea{min-height:150px;resize:vertical;line-height:1.5}
+.partial{color:var(--sub);font-style:italic;min-height:1.5em}
+.go{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:14px;color:var(--sub);margin-top:8px}
+.inst{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:2px solid var(--y);border-radius:14px;padding:12px 14px;font-size:15px}
+.inst div{flex:1 1 260px}
+</style>
+<main id="v-practice" class="band">
+ <div class="wrap">
+  <div class="stage">
+   <section>
+    <div class="cam" id="cam">
+      <video id="live" playsinline muted hidden></video>
+      <video id="replay" playsinline controls hidden></video>
+      <div class="ph" id="ph">
+        <div>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="46" r="22" fill="#2b343d"/><path d="M18 112c4-26 22-40 42-40s38 14 42 40z" fill="#2b343d"/><rect x="78" y="10" width="34" height="22" rx="5" fill="#ffd84a"/><circle cx="95" cy="21" r="6" fill="#101418"/></svg>
+          <div id="phText">Camera is off. Turn it on, or upload a recording after you answer.</div>
+        </div>
+      </div>
+      <div class="rec" id="recBadge" hidden>● REC</div>
+      <div class="clock" id="clock">0:00</div>
+    </div>
+    <div class="camrow">
+      <button id="camBtn">Turn on camera</button>
+      <label class="small muted" style="display:flex;align-items:center;gap:8px">
+        <span>or upload a recording</span>
+        <input id="upload" type="file" accept="video/*,.txt,text/plain" multiple style="width:auto;border:0;padding:0">
+      </label>
+    </div>
+    <div class="inst" id="instRow" hidden>
+      <div></div>
+      <button class="hot" id="instBtn">Install as app</button>
+    </div>
+    <div class="note" id="camNote">Click “Turn on camera” and allow camera and microphone when Chrome asks. Your video and transcript stay in this browser.</div>
+   </section>
+
+   <section>
+    <div class="qcard">
+      <div class="cat" id="qCat">Consulting case</div>
+      <h2 id="qText">Loading a question…</h2>
+      <div class="hint" id="qHint"></div>
+      <div class="picker" style="grid-template-columns:minmax(0,1fr)">
+        <select id="qMode" aria-label="What are you practising">
+          <option value="interview">Job interview (micro1, Mercor)</option>
+          <option value="bank">Pitch to a bank</option>
+          <option value="partner">Pitch to a partner firm</option>
+          <option value="board">Board or executive briefing</option>
+          <option value="network">Networking introduction</option>
+        </select>
+      </div>
+      <div class="picker" style="margin-top:8px">
+        <select id="qSet" aria-label="Question type"></select>
+        <button id="nextQ">Next</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="speakQ">Read it aloud</button>
+        <button id="genQ">New AI question</button>
+      </div>
+    </div>
+
+    <div class="tx">
+      <label for="trans">Your answer (transcript)</label>
+      <div class="partial" id="partial"></div>
+      <textarea id="trans" placeholder="Press Start answer and speak. Your words appear here. You can also type or correct them."></textarea>
+      <div class="note" id="dictNote"></div>
+    </div>
+
+    <div class="go">
+      <button class="pri" id="startBtn">Start answer</button>
+      <button id="stopBtn" disabled>Stop</button>
+      <button class="hot" id="reviewBtn" disabled>Send to review panel</button>
+      <button id="handBtn" disabled>Save for Claude review</button>
+      <button id="resetBtn">Clear</button>
+    </div>
+   </section>
+  </div>
+ </div>
+</main>
+
+<style>
+#results{border-top:1px solid var(--line)}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--y);color:var(--yi);border-radius:18px;padding:18px 26px;text-align:center}
+.big b{display:block;font-size:64px;line-height:1;font-weight:800}
+.big span{font-weight:700}
+.metrics{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.metrics div{font-size:14px;color:var(--sub)}.metrics b{display:block;font-size:22px;color:var(--ink)}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
+.mem{background:var(--card);border-radius:16px;padding:18px}
+.mem h3{font-size:17px}
+.mem .who{font-size:14px;color:var(--sub)}
+.bar{height:8px;background:var(--line);border-radius:9px;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.mem ul{margin:6px 0 0;padding-left:18px}
+.mem li{margin:3px 0;font-size:15px}
+.lbl{font-weight:700;font-size:14px;margin-top:10px}
+.fixes{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.fixes{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px}
+.box ol{margin:8px 0 0;padding-left:20px}
+.better{white-space:pre-wrap}
+.busy{display:flex;gap:12px;align-items:center;font-weight:600}
+.err{color:var(--red);font-weight:600}
+</style>
+<section id="results" class="band" hidden>
+ <div class="wrap" id="resBody"></div>
+</section>
+
+<style>
+.hist{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.trend{display:flex;align-items:flex-end;gap:6px;height:160px;border-bottom:1px solid var(--line);padding-top:10px;overflow-x:auto}
+.trend div{flex:0 0 28px;background:var(--ink);border-radius:6px 6px 0 0;position:relative}
+.trend div.last{background:var(--y)}
+.trend div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:13px;font-weight:700}
+.sess{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.sess .sc{font-weight:800;font-size:24px;width:56px}
+.sess .q{font-weight:600}
+.empty{background:var(--card);border-radius:18px;padding:28px;text-align:center}
+</style>
+<main id="v-history" class="band" hidden>
+ <div class="wrap hist">
+  <div>
+    <h2 style="font-size:32px;font-weight:800">My progress</h2>
+    <div class="muted" id="histSum">Your saved practice sessions, newest first.</div>
+  </div>
+  <div class="trend" id="trend" aria-label="Overall score per session"></div>
+  <div id="sessList"></div>
+ </div>
+</main>
+
+<main id="v-profile" class="band" hidden>
+ <div class="wrap" style="max-width:760px">
+  <h2 style="font-size:32px;font-weight:800">My profile</h2>
+  <p class="muted">The panel reads this before judging each answer, so it can tell you how to use your own background better.</p>
+  <label for="prof" style="font-weight:700">About me</label>
+  <textarea id="prof" style="min-height:160px" placeholder="Your background in a few lines: years of experience, sector, roles, qualifications, your company and what it offers. Saved only in this browser."></textarea>
+  <label for="role" style="font-weight:700;display:block;margin-top:14px">Interview target (used in Job interview mode)</label>
+  <textarea id="role" style="min-height:110px"></textarea>
+  <div class="row" style="margin-top:14px"><button class="pri" id="saveProf">Save profile</button><span id="profMsg" class="muted small"></span></div>
+  <h3 style="font-size:22px;margin:34px 0 6px">AI review panel</h3>
+  <p class="muted">The review panel and AI-written questions use your own Anthropic API key, billed by Anthropic per use. Create one at <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>. The key is kept only in this browser on this computer and is sent only to Anthropic. Without a key, use “Save for Claude review” and upload the two files to your practice room in Claude.</p>
+  <label for="apiKey" style="font-weight:700">Anthropic API key</label>
+  <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+  <label for="model" style="font-weight:700;display:block;margin-top:14px">Model</label>
+  <select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recommended)</option><option value="claude-opus-5-5">Claude Opus 5.5 (deeper, costs more)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest, cheapest)</option></select>
+  <div class="row" style="margin-top:14px"><button class="pri" id="saveKey">Save key</button><button id="delKey">Remove key</button><span id="keyMsg" class="muted small"></span></div>
+ </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const BANK={
+ intro:[
+  ["Introduction","Tell me about yourself and why you are a good fit for evaluating how AI reasons about business problems.","Aim for 60–90 seconds: who you are, proof points, why this role."],
+  ["Introduction","Walk me through your career in two minutes, focusing on the strategic decisions you influenced.","Pick 2–3 moments with numbers; skip job titles."]],
+ case:[
+  ["Consulting case","A mid-sized GCC bank sees ATM transactions fall 12% a year while its ATM costs stay flat. The CEO asks whether to cut the network by a third. How would you approach this?","Answer first, then an issue tree: revenue, cost, customer, competitive and regulatory angles."],
+  ["Consulting case","A payments company wants to enter Saudi Arabia's merchant acquiring market. Should it build, partner or acquire?","Lay out the criteria, compare the three options, then recommend."],
+  ["Consulting case","Estimate the annual market for AI governance consulting for banks in the GCC.","State your assumptions out loud: number of banks, share buying, average deal size."],
+  ["Consulting case","A retailer's online sales grew 40% but profit fell. What might be happening and what would you check first?","Split profit into price, volume, mix and cost; prioritise hypotheses."],
+  ["Consulting case","A bank's board wants to deploy a generative AI assistant for customers within six months. What are the key risks and how would you sequence the rollout?","Risks by category, then a phased plan with gates."]],
+ behav:[
+  ["Behavioural","Tell me about a time you recommended a strategic decision to senior leadership with incomplete data. How did you structure your thinking?","Situation, structure, recommendation, outcome with a number."],
+  ["Behavioural","Describe a time a stakeholder strongly disagreed with your recommendation. What did you do?","Show how you listened, used evidence and where you landed."],
+  ["Behavioural","Tell me about a project that failed or went badly. What did you learn?","Own it, be specific, show what you changed afterwards."],
+  ["Behavioural","Give an example of simplifying a complex technical problem for a non-technical executive.","Show the before and after: what you cut and the one message you kept."]],
+ ai:[
+  ["AI evaluation task","An AI model was asked: 'Should a regional bank build its own core banking system?' It answered: 'Yes, building in-house gives full control and lower long-term cost, so the bank should build.' Evaluate this answer.","Judge logic, evidence, options considered, risks missed and actionability. Then say what a 10/10 answer contains."],
+  ["AI evaluation task","How would you judge whether an AI's market-entry recommendation is expert-level or superficial? Give your rubric.","Give 4–6 criteria and what separates a 5 from a 9."],
+  ["AI evaluation task","Write a strong prompt that would test whether an AI can do a proper profitability diagnosis, and describe the ideal reference answer.","Prompt with a realistic scenario and constraints; reference answer as a structure."],
+  ["AI evaluation task","An AI gave a SWOT analysis for a fintech that lists twelve generic points with no priorities. What feedback would you write to improve it?","Be concrete: what to cut, what to add, how to prioritise."]],
+ domain:[
+  ["Banking strategy","How should a GCC bank decide which AI use cases to fund first?","Value, feasibility and risk; name a simple scoring method."],
+  ["Banking strategy","What does ISO/IEC 42001 mean for a bank's board, in plain terms, and why should they care?","Business language: accountability, risk, trust, regulators."],
+  ["Banking strategy","Cash use is declining but not disappearing in the GCC. What should banks do with their self-service channel over the next five years?","Segment customers and locations; mention cash recyclers, sharing and partnerships."]]
+};
+const PITCH={
+ bankOpen:[
+  ["Opening pitch","You have two minutes with the CIO of a Bahrain bank. Pitch your firm's ISO/IEC 42001 programme.","Their problem first, then what you do, proof, and one clear ask."],
+  ["Opening pitch","You meet a bank's Chief Risk Officer in a lift. Give a 60-second pitch on why AI governance matters to them now.","One risk they recognise, one consequence, one offer."],
+  ["Opening pitch","Pitch your payments and ATM channel advisory to a bank's Head of Retail Banking.","Lead with cost and customer outcomes, not technology."]],
+ bankDisc:[
+  ["Discovery","Ask the four or five questions you would use to find out where a bank stands on AI governance, and say why each matters.","Open questions; listen for owners, inventory, risk process and regulator pressure."]],
+ bankObj:[
+  ["Objection","The CIO says: 'We already have ISO 27001. Why do we need ISO 42001?'","Acknowledge, explain what 27001 does not cover, show how they fit together."],
+  ["Objection","'You are a small firm. Why should a bank trust you over the Big Four?'","Depth, senior attention, banking track record; never run down competitors."],
+  ["Objection","'We don't use much AI yet, so this isn't a priority.'","Show where AI already sits (vendors, fraud, chatbots) and the cost of starting late."],
+  ["Objection","'A monthly retainer is too expensive. Can you just do a one-off gap assessment?'","Hold the value; offer a staged entry without discounting the core."],
+  ["Objection","'Our regulator hasn't asked for this. Why now?'","Direction of travel, board accountability, being ready before it is required."]],
+ bankClose:[
+  ["Closing","The meeting has gone well. Close it: propose a concrete next step and get a commitment.","Specific step, date, owner; confirm who else needs to be involved."]],
+ partOpen:[
+  ["Partner pitch","Pitch a certification body such as SGS on a two-way referral relationship.","Independence first: you prepare, they certify, never the same client both ways."],
+  ["Partner pitch","Pitch an audit or advisory firm such as Keypoint on you delivering ISO 42001 and PDPL readiness under their engagements.","What they gain: new revenue, no hiring, their brand on the work."],
+  ["Partner pitch","Pitch a partner at a strategy firm such as Oliver Wyman on using you as a payments and AI-governance specialist on bank programmes.","A specific workstream you can own, not a general services list."]],
+ partObj:[
+  ["Objection","'Won't you end up competing with us for our clients?'","Client ownership, non-solicit, clear lanes."],
+  ["Objection","'How do we know your quality matches our standards?'","Method, samples, references, a small first piece of work."]],
+ boardBrief:[
+  ["Board briefing","Explain ISO/IEC 42001 to a bank board in two minutes, with no jargon.","What it is, why the board should care, what it asks of them."],
+  ["Board briefing","Brief the audit committee on the top three AI risks for a bank and what they should ask management.","Three risks, three questions; keep it non-technical."],
+  ["Board briefing","The board asks: 'Are we exposed if a vendor's AI makes a bad decision about our customers?' Answer.","Accountability stays with the bank; third-party controls; next steps."]],
+ netIntro:[
+  ["Networking","Introduce yourself and your firm at a fintech event in 30 to 45 seconds.","Who you help, the problem, one memorable line, a question back."],
+  ["Networking","Someone asks, 'So what do you do?' Answer in one breath, then turn it into a conversation.","One sentence, then ask about them."],
+  ["Networking","You meet a senior banker you used to work with. Re-introduce yourself and what you do now.","Warm, brief, no hard sell; plant a reason to meet again."]]
+};
+const P=(role,focus)=>({role,focus});
+const PRES=P("Presence coach","on-camera presence from the frames: eye line, framing, posture, lighting, background, expression");
+const COMM=P("Communication coach","clarity, concision, pace (130–160 words per minute ideal), filler words, signposting, confident wording");
+const STRAT=P("Strategy partner","an ex-MBB partner: structure, leading with the answer, logic without gaps or overlaps, synthesis");
+const SALES=P("Sales coach","a senior B2B consulting seller: clarity of offer, value in the buyer's terms, handling of objections, a clear next step, no over-claiming");
+const MODES={
+ interview:{label:"Job interview",kind:"a candidate for an AI-run video screening interview",
+  sets:{mix:{label:"Mixed, micro1 style"},intro:{label:"Introduction",q:BANK.intro},case:{label:"Consulting case",q:BANK.case},behav:{label:"Behavioural",q:BANK.behav},ai:{label:"AI evaluation task",q:BANK.ai},domain:{label:"Banking and payments strategy",q:BANK.domain}},
+  panel:[P("Zara screener","an AI interviewer like micro1's: would this pass the screen? Relevance, completeness, specificity"),STRAT,P("Domain expert","banking, payments and AI governance: accuracy, depth, insight, use of the candidate's real experience"),COMM,PRES]},
+ bank:{label:"Pitch to a bank",kind:"a consultant practising a spoken pitch to a bank",
+  target:"Decision-makers at a Bahrain bank (CIO, Chief Risk Officer, Head of Compliance or Retail). They are busy, sceptical of consultants, and care about regulators, risk, cost and their own reputation.",
+  sets:{mix:{label:"Mixed"},open:{label:"Opening pitch",q:PITCH.bankOpen},disc:{label:"Discovery questions",q:PITCH.bankDisc},obj:{label:"Objections",q:PITCH.bankObj},close:{label:"Closing",q:PITCH.bankClose}},
+  panel:[P("Bank decision-maker","a bank CIO or CRO hearing this pitch: would I take a second meeting? Relevance to my problems, credibility, risk, budget logic"),SALES,STRAT,COMM,PRES]},
+ partner:{label:"Pitch to a partner firm",kind:"a consultant practising a spoken pitch to a potential partner firm",
+  target:"A partner or practice lead at an audit firm, certification body or strategy firm considering your firm as a subcontractor or referral partner. They care about revenue, quality, protecting their client relationships and independence rules.",
+  sets:{mix:{label:"Mixed"},open:{label:"Partner pitch",q:PITCH.partOpen},obj:{label:"Objections",q:PITCH.partObj}},
+  panel:[P("Partner-firm decision-maker","a partner at the firm being pitched: what is in it for us, is it a risk to our clients or brand, would I take this further?"),SALES,STRAT,COMM,PRES]},
+ board:{label:"Board briefing",kind:"a consultant practising a spoken briefing to a bank board or executive committee",
+  target:"Non-executive board members and senior executives of a bank. Limited time, not technical, focused on accountability, risk, regulators and decisions they must take.",
+  sets:{mix:{label:"Mixed"},brief:{label:"Board briefing",q:PITCH.boardBrief}},
+  panel:[P("Board member","an experienced non-executive bank director: did I understand it, what does it ask of me, do I trust this person?"),STRAT,P("Domain expert","AI governance, ISO/IEC 42001, banking risk and regulation: accuracy and depth without jargon"),COMM,PRES]},
+ network:{label:"Networking introduction",kind:"a consultant practising a short spoken introduction at a business event",
+  target:"Someone met at a fintech or banking event in Bahrain: a banker, a vendor, or another consultant. The aim is to be remembered and start a conversation, not to sell.",
+  sets:{mix:{label:"Mixed"},intro:{label:"Introductions",q:PITCH.netIntro}},
+  panel:[P("Person you just met","a busy professional at an event: is this memorable, is it clear what they do, would I want to keep talking or follow up?"),SALES,COMM,STRAT,PRES]}
+};
+const curMode=()=>MODES[$('#qMode').value]||MODES.interview;
+const modeQs=m=>Object.values(m.sets).filter(s=>s.q).flatMap(s=>s.q);
+const ALL=()=>modeQs(curMode());
+function fillSets(){$('#qSet').innerHTML=Object.entries(curMode().sets).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v.label)+'</option>').join('');}
+
+const S={q:null,setIdx:{},stream:null,rec:null,chunks:[],blob:null,blobSrc:null,t0:0,secs:0,timer:null,dict:null,tts:null,sample:null,db:null,assets:null,profile:{about:"",role:""},sessions:[],listening:false};
+
+const DEF_ABOUT="";
+const DEF_ROLE="micro1 Management Consultant (AI training and evaluation), remote contractor. Screening is a recorded AI video interview: background questions plus a consulting task.";
+
+/* ---------- questions ---------- */
+function showQ(q){S.q=q;$('#qCat').textContent=q[0];$('#qText').textContent=q[1];$('#qHint').textContent=q[2]?('Tip: '+q[2]):'';}
+function nextQ(){const m=curMode(),k=$('#qSet').value||'mix';const list=k==='mix'?ALL():(m.sets[k]?.q||ALL());const key=$('#qMode').value+':'+k;S.setIdx[key]=((S.setIdx[key]??-1)+1)%list.length;let i=S.setIdx[key];if(k==='mix')i=Math.floor(Math.random()*list.length);showQ(list[i]);}
+
+/* ---------- camera ---------- */
+async function camOn(){
+ if(S.stream){camOff();return;}
+ try{
+  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:true});}
+  catch(e){st=await navigator.mediaDevices.getUserMedia({video:true});}
+  S.stream=st;const v=$('#live');v.srcObject=st;v.hidden=false;$('#replay').hidden=true;$('#ph').hidden=true;await v.play().catch(()=>{});
+  $('#camBtn').textContent='Turn off camera';$('#camNote').textContent='Camera is on. Recording starts when you press Start answer.';
+ }catch(e){
+  if(S.inApp)$('#camNote').innerHTML='<span class="err">Windows did not give the app your camera.</span> Check Settings › Privacy & security › Camera, allow desktop apps, close other apps using the webcam, then try again.';
+  else $('#camNote').innerHTML='<span class="err">The camera did not start.</span> Click the camera icon in Chrome’s address bar and choose Allow. Also check Windows Settings › Privacy & security › Camera and Microphone, and close Teams or Zoom if they are using the webcam.';
+ }
+}
+function camOff(){S.stream?.getTracks().forEach(t=>t.stop());S.stream=null;$('#live').hidden=true;if(!S.blob)$('#ph').hidden=false;$('#camBtn').textContent='Turn on camera';}
+
+/* ---------- browser speech fallback (used when platform dictation is absent) ---------- */
+function startSR(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('#dictNote').textContent='Live transcription is not available in this window. Type or paste what you said before sending it to the panel.';return;}
+ try{
+  const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-GB';
+  r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){const ta=$('#trans');ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+x[0].transcript.trim();}else interim+=x[0].transcript;}$('#partial').textContent=interim;};
+  r.onerror=e=>{S.srOn=false;$('#dictNote').textContent=e.error==='not-allowed'?'Microphone access was refused; type your answer instead.':'Live transcription stopped ('+e.error+'). You can type or correct your answer.';};
+  r.onend=()=>{if(S.srOn){try{r.start();}catch(e){}}else $('#dictNote').textContent='';};
+  S.sr=r;S.srOn=true;r.start();$('#dictNote').textContent='Listening…';
+ }catch(e){$('#dictNote').textContent='Live transcription did not start; type your answer instead.';}
+}
+
+/* ---------- desktop app ---------- */
+function appIcon(){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#101418';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();
+ g.fillStyle='#ffd84a';g.beginPath();g.roundRect(44,82,124,92,18);g.fill();
+ g.beginPath();g.moveTo(176,110);g.lineTo(214,88);g.lineTo(214,168);g.lineTo(176,146);g.closePath();g.fill();
+ g.fillStyle='#101418';g.beginPath();g.arc(106,128,24,0,Math.PI*2);g.fill();
+ g.fillStyle='#d92d20';g.beginPath();g.arc(70,104,8,0,Math.PI*2);g.fill();
+ return c.toDataURL('image/png');
+}
+async function setupDesktop(dk){
+ S.desk=dk;if(!dk)return;
+ if(dk.window){
+  S.inApp=true;
+  dk.app?.dock?.setIcon(appIcon()).catch(()=>{});
+  $('#camNote').textContent='You are in the desktop app, so live camera recording works. Click “Turn on camera” to start.';
+  return;
+ }
+ try{
+  const st=await dk.install?.state();
+  if(st==='available'||(st==='installed'&&dk.install.open)){
+   S.instState=st;
+   if(st==='installed'){$('#instBtn').textContent='Open the app';$('#instRow').querySelector('div').innerHTML='<b>Live camera recording works in the app.</b> claude.ai blocks the camera inside this panel; open the installed practice room to record.';}
+  }
+ }catch(e){}
+}
+$('#instBtn').onclick=()=>{
+ const dk=S.desk;if(!dk?.install)return;
+ const p=S.instState==='installed'?dk.install.open():dk.install.request();
+ p.then(r=>{if(r==='installed'){S.instState='installed';$('#instBtn').textContent='Open the app';}else if(r==='unavailable'||r==='failed')$('#camNote').textContent='The app could not be installed here. Open this page in the Claude desktop app and try again.';}).catch(()=>{});
+};
+
+/* ---------- clock ---------- */
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function tick(){S.secs=(Date.now()-S.t0)/1000;$('#clock').textContent=fmt(S.secs)+(S.secs>150?' · wrap up':'');}
+
+/* ---------- answer ---------- */
+function start(){
+ // dictation must start first, straight from the click
+ if(S.dict){S.dict.start().then(()=>{}).catch(e=>{$('#dictNote').textContent=e?.code==='not_granted'?'Microphone transcription was declined; type your answer instead.':'Transcription did not start; you can type your answer.';});}
+ else startSR();
+ S.tts?.stop?.();
+ S.chunks=[];S.blob=null;S.blobSrc=null;
+ if(S.stream&&window.MediaRecorder){
+  try{
+   const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+   S.rec=new MediaRecorder(S.stream,{mimeType:mt||undefined,videoBitsPerSecond:700000});
+   S.rec.ondataavailable=e=>{if(e.data.size)S.chunks.push(e.data);};
+   S.rec.onstop=()=>{S.blob=new Blob(S.chunks,{type:'video/webm'});S.blobSrc='live';showReplay();};
+   S.rec.start(1000);$('#recBadge').hidden=false;
+  }catch(e){S.rec=null;}
+ }
+ S.t0=Date.now();clearInterval(S.timer);S.timer=setInterval(tick,250);tick();
+ $('#startBtn').disabled=true;$('#stopBtn').disabled=false;$('#reviewBtn').disabled=true;
+}
+async function stop(){
+ clearInterval(S.timer);tick();
+ if(S.rec&&S.rec.state!=='inactive')S.rec.stop();
+ $('#recBadge').hidden=true;
+ if(S.dict&&S.listening){try{await S.dict.stop();}catch(e){}}
+ if(S.sr){S.srOn=false;try{S.sr.stop();}catch(e){}}
+ $('#partial').textContent='';
+ $('#startBtn').disabled=false;$('#stopBtn').disabled=true;$('#reviewBtn').disabled=false;$('#handBtn').disabled=false;
+}
+function showReplay(){if(!S.blob)return;const r=$('#replay');r.src=URL.createObjectURL(S.blob);r.hidden=false;$('#live').hidden=true;$('#ph').hidden=true;}
+
+async function onUpload(e){
+ const files=[...(e.target.files||[])];if(!files.length)return;
+ const vid=files.find(f=>f.type.startsWith('video/')||/\.(webm|mp4|mov|mkv)$/i.test(f.name));
+ const txt=files.find(f=>f.type==='text/plain'||/\.txt$/i.test(f.name));
+ const msgs=[];let gotDur=false;
+ if(txt){
+  try{
+   const raw=await txt.text();const cut=raw.indexOf('\n---\n');
+   const head=cut>=0?raw.slice(0,cut):'';const body=(cut>=0?raw.slice(cut+5):raw).trim();
+   const q=(head.match(/^QUESTION:\s*(.*)$/m)||[])[1]?.trim();
+   const d=parseInt((head.match(/^DURATION:\s*(\d+)/m)||[])[1]||'0',10);
+   if(body)$('#trans').value=body;
+   if(q&&(!S.q||q.toLowerCase()!==String(S.q[1]).toLowerCase()))showQ([S.q?.[0]||'Recorded answer',q,'']);
+   if(d>0){S.secs=d;$('#clock').textContent=fmt(d);gotDur=true;}
+   msgs.push('transcript'+(q?', question':'')+(d?', length':''));
+  }catch(err){msgs.push('transcript could not be read');}
+ }
+ if(vid){
+  S.blob=vid;S.blobSrc='upload';showReplay();
+  const r=$('#replay');r.onloadedmetadata=()=>{if(!gotDur&&isFinite(r.duration)&&r.duration>0){S.secs=r.duration;$('#clock').textContent=fmt(S.secs);}};
+  msgs.unshift('video ('+(vid.size/1048576).toFixed(1)+' MB)');
+ }
+ $('#reviewBtn').disabled=false;$('#handBtn').disabled=false;
+ $('#camNote').textContent='Loaded: '+msgs.join(', ')+'. '+(txt?'Check the transcript, then send it to the review panel.':'Add your transcript (type or paste it, or upload the .txt from the recorder), then send it to the review panel.');
+}
+
+/* ---------- frames ---------- */
+async function frames(blob,n=4){
+ if(!blob)return[];
+ try{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(blob);
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(res,6000);});
+  let d=v.duration;
+  if(!isFinite(d)){v.currentTime=1e9;await new Promise(r=>{v.onseeked=r;setTimeout(r,3000);});d=v.duration;v.currentTime=0;}
+  if(!isFinite(d)||!d)d=S.secs||8;
+  const out=[];const c=document.createElement('canvas');
+  for(let i=1;i<=n;i++){
+   v.currentTime=d*i/(n+1);await new Promise(r=>{v.onseeked=r;setTimeout(r,3000);});
+   const w=512,h=Math.round(w*(v.videoHeight||9)/(v.videoWidth||16));c.width=w;c.height=h;
+   c.getContext('2d').drawImage(v,0,0,w,h);
+   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(b)out.push(b);
+  }
+  return out;
+ }catch(e){return[];}
+}
+
+/* ---------- metrics ---------- */
+const FILL=/\b(um+|uh+|erm|you know|basically|actually|sort of|kind of|i mean|like)\b/gi;
+function metrics(t,secs){
+ const w=(t.match(/\b[\w'’-]+\b/g)||[]).length;
+ const f=(t.match(FILL)||[]).length;
+ const wpm=secs>5?Math.round(w/(secs/60)):null;
+ return{words:w,fillers:f,wpm,secs:Math.round(secs)};
+}
+
+/* ---------- review ---------- */
+function prompt(q,t,m,hasImg){
+ const md=curMode();
+ const target=md.target||S.profile.role||DEF_ROLE;
+ const members=md.panel.map((p,i)=>(i+1)+'. "'+p.role+'" – '+p.focus+'.').join('\n');
+ return `You are a review committee coaching ${md.kind}. Judge honestly; do not flatter. Score against what this audience would really expect.
+
+SPEAKER PROFILE:
+${S.profile.about||DEF_ABOUT}
+
+AUDIENCE / TARGET:
+${target}
+
+PROMPT (${q[0]}): ${q[1]}
+
+ANSWER TRANSCRIPT (speech-to-text, may contain small transcription errors):
+"""${t}"""
+
+DELIVERY METRICS: duration ${m.secs}s, ${m.words} words, ${m.wpm??'unknown'} words per minute, ${m.fillers} filler words detected.
+${hasImg?'Attached are still frames from the speaker\'s video, in time order. Use them only for on-camera presence: eye line, framing, posture, lighting, background, expression.':'No video frames are available; the Presence coach must say presence was not assessed and score null.'}
+
+The committee has five members:
+${members}
+
+Return ONLY JSON in exactly this shape:
+{"overall":0-100,"verdict":${md===MODES.interview?'"Strong pass"|"Likely pass"|"Borderline"|"Not yet"':'"Wins the next meeting"|"Promising"|"Needs work"|"Not yet"'},"summary":"2-3 sentences from the committee chair",
+"panel":[{"role":"${md.panel[0].role}","score":1-10 or null,"headline":"one line","strengths":["..."],"fixes":["specific, actionable"]}, ...all 5 members in the order above],
+"top_fixes":["the three changes that would most raise the score, most important first"],
+"better_answer":"a stronger version of THIS answer, in first person, spoken style, 120-230 words (shorter for a networking introduction). Use only facts from the profile and transcript; never invent clients, results, numbers or credentials",
+"next_drill":"one specific exercise for the next practice round"}`;
+}
+function setBusy(msg){$('#results').hidden=false;$('#resBody').innerHTML='<div class="busy"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="14 40"><animateTransform attributeName="transform" type="rotate" from="0 11 11" to="360 11 11" dur="1s" repeatCount="indefinite"/></circle></svg><span>'+esc(msg)+'</span></div>';$('#results').scrollIntoView({behavior:'smooth',block:'start'});}
+function showErr(msg){$('#results').hidden=false;$('#resBody').innerHTML='<p class="err">'+esc(msg)+'</p>';}
+
+async function review(){
+ const t=$('#trans').value.trim();
+ if(t.split(/\s+/).length<15){showErr('The transcript is too short to review. Speak (or type) a full answer first.');return;}
+ if(!aiKey()){handOffMsg();return;}
+ $('#reviewBtn').disabled=true;
+ const m=metrics(t,S.secs||0);
+ setBusy('Pulling still frames from your video…');
+ let imgs=[];
+ try{const lim=await S.sample.limits?.();if(!lim||lim.images)imgs=await frames(S.blob);}catch(e){}
+ setBusy('The panel is reviewing your answer…');
+ let r;
+ try{
+  const p=prompt(S.q,t,m,imgs.length>0);
+  const opts={modelTier:'complex'};if(imgs.length)opts.images=imgs;
+  if(S.sample.json)r=await S.sample.json(p,opts);
+  else{const a=await S.sample(p,opts);r=JSON.parse(a.text.slice(a.text.indexOf('{'),a.text.lastIndexOf('}')+1));}
+ }catch(e){
+  $('#reviewBtn').disabled=false;
+  showErr(e?.code==='bad_key'?'Anthropic rejected the API key. Check it under My profile.':e?.code==='not_granted'?'You declined access to Claude for this page, so the panel cannot run.':e?.code==='rate_limited'?'Too many reviews in a short time. Wait a minute and try again.':'The review did not come back properly. Try again.');return;
+ }
+ const sess={at:Date.now(),mode:$('#qMode').value,q:S.q,transcript:t,metrics:m,result:r,video:null};
+ renderResult(sess);
+ $('#reviewBtn').disabled=false;
+ save(sess);
+}
+
+function memCard(p){
+ const s=typeof p.score==='number'?p.score:null;
+ return `<div class="mem"><div class="who">${esc(p.role)}</div><h3>${esc(p.headline)}</h3>
+ <div class="bar"><i style="width:${s==null?0:s*10}%"></i></div><div class="small muted">${s==null?'Not assessed':s+' / 10'}</div>
+ ${p.strengths?.length?'<div class="lbl">Working</div><ul>'+p.strengths.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+ ${p.fixes?.length?'<div class="lbl">Fix</div><ul>'+p.fixes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div>`;
+}
+function renderResult(s,opts={}){
+ const r=s.result||{},m=s.metrics||{};
+ $('#results').hidden=false;
+ $('#resBody').innerHTML=`
+ ${opts.withQ?'<div class="muted small">'+esc(new Date(s.at).toLocaleString())+' · '+esc(s.q?.[0])+'</div><h2 style="font-size:22px;margin:6px 0 16px">'+esc(s.q?.[1])+'</h2>':''}
+ ${opts.video?'<video src="'+esc(opts.video)+'" controls playsinline style="width:100%;max-width:640px;border-radius:14px;background:#000;margin-bottom:18px"></video>':''}
+ <div class="score">
+  <div class="big"><b>${esc(r.overall??'–')}</b><span>${esc(r.verdict||'')}</span></div>
+  <div><h2 style="font-size:clamp(22px,2.6vw,30px);font-weight:800">${esc(r.summary||'')}</h2>
+   <div class="metrics"><div><b>${fmt(m.secs||0)}</b>length</div><div><b>${esc(m.words??'–')}</b>words</div><div><b>${esc(m.wpm??'–')}</b>words / min</div><div><b>${esc(m.fillers??'–')}</b>filler words</div></div></div>
+ </div>
+ <div class="panel">${(r.panel||[]).map(memCard).join('')}</div>
+ <div class="fixes">
+  <div class="box"><h3>Top three fixes</h3><ol>${(r.top_fixes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
+   <div class="lbl" style="margin-top:16px">Next drill</div><div>${esc(r.next_drill||'')}</div></div>
+  <div class="box"><div class="row" style="justify-content:space-between"><h3>A stronger version of your answer</h3><button id="copyBetter">Copy</button></div>
+   <p class="better">${esc(r.better_answer||'')}</p>
+   <div class="row"><button id="hearBetter">Hear it</button></div></div>
+ </div>
+ ${opts.withQ?'<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700">Your transcript</summary><p class="better">'+esc(s.transcript)+'</p></details>':''}
+ <div class="note" id="saveNote"></div>`;
+ $('#copyBetter').onclick=()=>navigator.clipboard?.writeText(r.better_answer||'').then(()=>$('#copyBetter').textContent='Copied').catch(()=>{});
+ const hb=$('#hearBetter');if(!S.tts)hb.hidden=true;else hb.onclick=()=>S.tts.speak(r.better_answer||'',{voice:'rounded'}).catch(()=>{});
+}
+
+/* ---------- storage ---------- */
+async function save(sess){
+ const note=t=>{const n=$('#saveNote');if(n)n.textContent=t;};
+ if(!S.db){note('Not saved: storage is not available in this view.');return;}
+ const id='s'+sess.at;
+ try{
+  if(S.blob&&S.assets){
+   if(S.blob.size<=32*1048576){note('Saving your video…');const a=await S.assets.upload(S.blob);sess.video=a.id;}
+   else note('Video is over 32 MB, so only the feedback is saved.');
+  }
+ }catch(e){note('Video could not be saved'+(e?.message?': '+e.message:'')+'. Feedback is still saved.');}
+ try{await S.db.doc('sessions/'+id).set(sess);note('Saved to My progress.');}
+ catch(e){note('Could not save this session.');}
+}
+
+function renderHistory(){
+ const L=S.sessions;
+ const tr=$('#trend'),ls=$('#sessList');
+ if(!L.length){tr.hidden=true;ls.innerHTML='<div class="empty"><h3>No sessions yet</h3><p class="muted">Answer a question and send it to the review panel. Each session, with its video and scores, will be saved here.</p><a href="#practice"><button class="pri">Start practising</button></a></div>';$('#histSum').textContent='Your saved practice sessions, newest first.';return;}
+ tr.hidden=false;
+ const asc=[...L].reverse().slice(-30);
+ tr.innerHTML=asc.map((s,i)=>{const v=s.result?.overall??0;return '<div'+(i===asc.length-1?' class="last"':'')+' style="height:'+Math.max(4,v*1.3)+'px" title="'+esc(new Date(s.at).toLocaleDateString())+'"><span>'+esc(v)+'</span></div>';}).join('');
+ const avg=Math.round(L.reduce((a,s)=>a+(s.result?.overall||0),0)/L.length);
+ $('#histSum').textContent=L.length+' sessions · average score '+avg+' · latest '+(L[0].result?.overall??'–');
+ ls.innerHTML=L.map((s,i)=>'<div class="sess"><div class="sc">'+esc(s.result?.overall??'–')+'</div><div><div class="q">'+esc(s.q?.[1]||'')+'</div><div class="small muted">'+esc(new Date(s.at).toLocaleString())+' · '+esc((MODES[s.mode]||MODES.interview).label)+' · '+esc(s.q?.[0]||'')+' · '+esc(s.result?.verdict||'')+(s.video?' · video':'')+'</div></div><button data-i="'+i+'">Open</button></div>').join('');
+ ls.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const s=L[+b.dataset.i];videoURL(s.video).then(u=>renderResult(s,{withQ:true,video:u}));$('#results').scrollIntoView({behavior:'smooth'});});
+}
+
+/* ---------- routing ---------- */
+function route(){
+ const h=(location.hash||'#practice').slice(1);
+ const v=['practice','history','profile'].includes(h)?h:'practice';
+ ['practice','history','profile'].forEach(k=>{$('#v-'+k).hidden=k!==v;const a=$('#nav-'+k);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ if(v!=='practice'&&v!=='history')$('#results').hidden=true;
+ if(v==='history'){$('#results').hidden=true;renderHistory();}
+}
+
+/* ---------- wire ---------- */
+$('#nextQ').onclick=nextQ;
+$('#qSet').onchange=nextQ;
+$('#qMode').onchange=()=>{fillSets();nextQ();try{localStorage.setItem('ipr-mode',$('#qMode').value);}catch(e){}};
+$('#camBtn').onclick=camOn;
+$('#upload').onchange=onUpload;
+$('#startBtn').onclick=start;
+$('#stopBtn').onclick=stop;
+$('#reviewBtn').onclick=review;
+$('#resetBtn').onclick=()=>{$('#trans').value='';$('#partial').textContent='';S.blob=null;S.secs=0;$('#clock').textContent='0:00';$('#replay').hidden=true;$('#upload').value='';if(S.stream){$('#live').hidden=false;}else $('#ph').hidden=false;$('#results').hidden=true;$('#reviewBtn').disabled=true;};
+$('#speakQ').onclick=()=>{if(!S.tts){$('#speakQ').textContent='Voice not available';return;}S.tts.speak(S.q[1],{voice:'airy'}).catch(()=>{});};
+$('#genQ').onclick=async()=>{
+ if(!aiKey()){location.hash='#profile';$('#keyMsg').textContent='Add your Anthropic API key to use AI-written questions and the review panel.';return;}
+ const b=$('#genQ');b.disabled=true;b.textContent='Writing…';
+ const type=$('#qSet').selectedOptions[0]?.textContent||'Mixed';const md=curMode();
+ try{
+  const p=`Write one realistic practice prompt for: ${md.label}, type "${type}". ${md===MODES.interview?'It should be the kind an AI video screener (like micro1\'s Zara) or an ex-MBB interviewer would ask.':'Write it as a short role-play situation or a line the other person says, which the speaker must respond to out loud.'} Vary it from these: ${ALL().map(q=>q[1]).slice(0,6).join(' | ')}
+SPEAKER: ${S.profile.about||DEF_ABOUT}
+AUDIENCE: ${md.target||S.profile.role||DEF_ROLE}
+Return ONLY JSON: {"category":"short label","question":"...","tip":"one-line tip on what a strong answer covers"}`;
+  const r=S.sample.json?await S.sample.json(p,{modelTier:'default',cache:false}):JSON.parse((await S.sample(p,{cache:false})).text.match(/\{[\s\S]*\}/)[0]);
+  showQ([r.category||'Custom',r.question,r.tip]);
+ }catch(e){}
+ b.disabled=false;b.textContent='New AI question';
+};
+$('#saveProf').onclick=async()=>{
+ S.profile={about:$('#prof').value.trim(),role:$('#role').value.trim()};
+ if(!S.db){$('#profMsg').textContent='Storage not available here; used for this visit only.';return;}
+ try{await S.db.doc('settings/profile').set(S.profile);$('#profMsg').textContent='Saved.';}catch(e){$('#profMsg').textContent='Could not save.';}
+};
+window.addEventListener('hashchange',route);
+
+$('#prof').value=DEF_ABOUT;$('#role').value=DEF_ROLE;
+try{const sm=localStorage.getItem('ipr-mode');if(sm&&MODES[sm])$('#qMode').value=sm;}catch(e){}
+fillSets();
+if($('#qMode').value==='interview')showQ(BANK.behav[0]);else nextQ();
+route();
+
+/* ---------- local services (web version) ---------- */
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function aiKey(){try{return localStorage.getItem('ipr-key')||'';}catch(e){return '';}}
+function aiModel(){try{return localStorage.getItem('ipr-model')||'claude-sonnet-5-5';}catch(e){return 'claude-sonnet-5-5';}}
+const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b);});
+async function callClaude(prompt,images){
+ const content=[];
+ for(const im of images||[])content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(im)}});
+ content.push({type:'text',text:prompt});
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:aiModel(),max_tokens:4000,messages:[{role:'user',content}]})});
+ if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}const err=new Error(m||('HTTP '+r.status));err.code=r.status===401?'bad_key':r.status===429?'rate_limited':'api';throw err;}
+ const j=await r.json();return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+}
+S.sample={limits:async()=>({images:true}),json:async(p,o)=>{const t=await callClaude(p,o?.images);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));}};
+if('speechSynthesis' in window){S.tts={speak:(t,o)=>new Promise((res,rej)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=o?.rate||1;const v=speechSynthesis.getVoices().find(x=>/en-GB/i.test(x.lang)&&/female|libby|sonia|hazel/i.test(x.name))||speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.onend=res;u.onerror=rej;speechSynthesis.speak(u);}),stop:()=>speechSynthesis.cancel()};}
+else $('#speakQ').hidden=true;
+/* video store in IndexedDB */
+const IDB=new Promise(res=>{try{const q=indexedDB.open('ipr',1);q.onupgradeneeded=()=>q.result.createObjectStore('videos');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}catch(e){res(null);}});
+S.assets={upload:async blob=>{const db=await IDB;if(!db)throw new Error('Browser storage is not available');const id='v'+Date.now();await new Promise((res,rej)=>{const t=db.transaction('videos','readwrite');t.objectStore('videos').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error);});return{id};}};
+async function videoURL(id){if(!id)return null;const db=await IDB;if(!db)return null;return new Promise(res=>{const q=db.transaction('videos').objectStore('videos').get(id);q.onsuccess=()=>res(q.result?URL.createObjectURL(q.result):null);q.onerror=()=>res(null);});}
+/* sessions + profile in localStorage, same calls as the claude.ai version */
+const subs=[];const notify=()=>{const L=LS.get('ipr-sessions',[]).sort((a,b)=>b.at-a.at);subs.forEach(cb=>cb({docs:L.map(x=>({data:()=>x}))}));};
+S.db={
+ doc:path=>({
+  set:async obj=>{if(path.startsWith('sessions/')){const L=LS.get('ipr-sessions',[]).filter(x=>'s'+x.at!==path.slice(9));L.push(obj);LS.set('ipr-sessions',L);notify();}else LS.set('ipr-'+path.replace('/','-'),obj);},
+  get:async()=>{const v=LS.get('ipr-'+path.replace('/','-'),null);return{exists:!!v,data:()=>v};}
+ }),
+ collection:()=>({orderBy:()=>({limit:()=>({onSnapshot:(cb)=>{subs.push(cb);setTimeout(notify,0);}})})})
+};
+S.db.doc('settings/profile').get().then(sn=>{if(sn.exists){const p=sn.data();S.profile={about:p.about||'',role:p.role||''};$('#prof').value=p.about||DEF_ABOUT;$('#role').value=p.role||DEF_ROLE;}});
+S.db.collection('sessions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.sessions=q.docs.map(d=>d.data());if(location.hash==='#history')renderHistory();});
+/* settings */
+$('#apiKey').value=aiKey()?'••••••••••••':'';$('#model').value=aiModel();
+$('#saveKey').onclick=()=>{const v=$('#apiKey').value.trim();try{if(v&&!v.startsWith('••'))localStorage.setItem('ipr-key',v);localStorage.setItem('ipr-model',$('#model').value);}catch(e){}$('#apiKey').value=aiKey()?'••••••••••••':'';$('#keyMsg').textContent=aiKey()?'Saved in this browser. The review panel is ready.':'No key saved.';};
+$('#delKey').onclick=()=>{try{localStorage.removeItem('ipr-key');}catch(e){}$('#apiKey').value='';$('#keyMsg').textContent='Key removed from this browser.';};
+/* hand-off to the claude.ai practice room */
+function dl(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function saveForClaude(){
+ const d=new Date();const p=n=>String(n).padStart(2,'0');const base='practice-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+ if(S.blob)dl(S.blob,base+'.webm');
+ const txt='QUESTION: '+String(S.q?.[1]||'').replace(/\s+/g,' ').trim()+'\nDURATION: '+Math.round(S.secs||0)+'\n---\n'+$('#trans').value.trim()+'\n';
+ setTimeout(()=>dl(new Blob([txt],{type:'text/plain'}),base+'.txt'),400);
+ return base;
+}
+function handOffMsg(){
+ $('#results').hidden=false;
+ $('#resBody').innerHTML='<h3 style="font-size:22px">No AI key set in this browser</h3><p>Either add your Anthropic API key under <a href="#profile">My profile</a> to get the review here, or click <b>Save for Claude review</b>: it saves the video and transcript to Downloads, ready to upload into your practice room in Claude.</p>';
+}
+$('#handBtn').onclick=()=>{const base=saveForClaude();$('#camNote').textContent='Saved '+base+'.webm and '+base+'.txt to Downloads. In the claude.ai practice room, upload both files together, then send to the review panel.';};
+$('#dictNote').textContent='Live transcription uses Chrome’s speech recognition.';
+}
+</script>
+</body>
+</html>
