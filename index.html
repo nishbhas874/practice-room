@@ -616,7 +616,7 @@ async function review(){
   q=['Live conversation',T[0].q+(T.length>1?' (+'+(T.length-1)+' follow-ups)':'')];
  }
  if(ans.split(/\s+/).length<15){showErr('The transcript is too short to review. Speak (or type) a full answer first.');return;}
- if(!aiKey()){handOffMsg();return;}
+ if(!aiKey()){copyOut('#resBody',prompt(q,t,m,false)+TEXTFMT,'Get this review free in Claude');$('#results').hidden=false;$('#results').scrollIntoView({behavior:'smooth'});return;}
  $('#reviewBtn').disabled=true;
  const m=metrics(ans,secs);
  setBusy('Pulling still frames from your video…');
@@ -833,8 +833,6 @@ $('#coachToggle').onclick=()=>{coachShown=!coachShown;$('#coachBody').hidden=!co
 function li(arr){return (arr||[]).map(x=>'<li>'+esc(x)+'</li>').join('');}
 $('#thinkBtn').onclick=async()=>{
  if(!S.q)return;
- if(!aiKey()){$('#coachBody').innerHTML='<p><b>Tip:</b> '+esc(S.q[2]||'Lead with your answer, give two or three reasons with one real example, then close with a clear next step.')+'</p><p class="muted small">Add your Anthropic API key under My profile for a full AI answer plan.</p>';return;}
- const b=$('#thinkBtn');b.disabled=true;b.textContent='Thinking…';
  const md=curMode();
  const p=`Help a speaker prepare to answer this out loud: ${md.kind}.
 AUDIENCE: ${md.target||S.profile.role||DEF_ROLE}
@@ -843,6 +841,8 @@ QUESTION: ${S.q[1]}
 ${S.testing?'WHAT THE QUESTIONER IS TESTING: '+S.testing:''}
 Build a plan the speaker can glance at while talking. Use only facts from the profile; never invent clients, numbers or credentials (write "[your example]" where they must supply one). Short lines, spoken style.
 Return ONLY JSON: {"opening":"the first sentence to say, answer-first","structure":["3-5 steps in order"],"points":["3-5 points to make, using the speaker's real background"],"phrases":["2-3 strong lines to use"],"avoid":["2-3 pitfalls"]}`;
+ if(!aiKey()){copyOut('#coachBody',p+'\n\nIgnore the JSON instruction: write the plan as short readable text with the headings Opening line, Structure, Points to make, Lines to use, Avoid.','Get this answer plan free in Claude');coachShown=true;$('#coachBody').hidden=false;return;}
+ const b=$('#thinkBtn');b.disabled=true;b.textContent='Thinking…';
  try{
   const r=await S.sample.json(p,{});
   $('#coachBody').innerHTML='<div class="open">'+esc(r.opening||'')+'</div>'+
@@ -897,6 +897,14 @@ async function autoSave(){
  S.cur={at,mode:$('#qMode').value,q:S.q,transcript:$('#trans').value.trim(),metrics:metrics($('#trans').value,S.secs||0),result:null,video:null};
  try{if(S.blob.size<=200*1048576){const a=await S.assets.upload(S.blob);S.cur.video=a.id;}}catch(e){}
  try{await S.db.doc('sessions/s'+at).set(S.cur);$('#camNote').textContent=S.cur.video?'Recording saved. Play it back above, or find it any time under My progress (Open or Download).':'Recording could not be stored in this browser; use Save for Claude review to download it.';}catch(e){}
+}
+/* no API key: hand the full prompt to Claude */
+const TEXTFMT='\n\nIMPORTANT: ignore the JSON format request above. Write the review as clear, readable text with these headings: Overall score and verdict; The panel (each member: score out of 10, what worked, what to fix); Claims and independence check; Top three fixes; A stronger version of my answer; Next drill. Presence on camera cannot be judged from text, so skip that member.';
+function copyOut(sel,text,title){
+ const box=$(sel);
+ box.innerHTML='<h3 style="font-size:20px">'+esc(title)+'</h3><p class="small">No API key is set, so this runs in your Claude account instead, at no extra cost. Click <b>Copy</b>, open Claude, paste into a new chat and send.</p><textarea readonly style="min-height:140px;font-size:14px"></textarea><div class="row" style="margin-top:8px"><button class="pri cpy">Copy</button><a href="https://claude.ai/new" target="_blank" rel="noopener"><button>Open Claude</button></a><span class="small muted cmsg"></span></div>';
+ const ta=box.querySelector('textarea');ta.value=text;
+ box.querySelector('.cpy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{box.querySelector('.cmsg').textContent='Copied. Now paste it into Claude.';}).catch(()=>{ta.select();box.querySelector('.cmsg').textContent='Press Ctrl+C to copy the selected text.';});
 }
 /* hand-off to the claude.ai practice room */
 function dl(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
