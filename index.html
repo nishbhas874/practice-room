@@ -401,7 +401,7 @@ function start(){
    const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
    S.rec=new MediaRecorder(S.stream,{mimeType:mt||undefined,videoBitsPerSecond:700000});
    S.rec.ondataavailable=e=>{if(e.data.size)S.chunks.push(e.data);};
-   S.rec.onstop=()=>{S.blob=new Blob(S.chunks,{type:'video/webm'});S.blobSrc='live';showReplay();};
+   S.rec.onstop=()=>{S.blob=new Blob(S.chunks,{type:'video/webm'});S.blobSrc='live';showReplay();setTimeout(autoSave,1500);};
    S.rec.start(1000);$('#recBadge').hidden=false;
   }catch(e){S.rec=null;}
  }
@@ -437,7 +437,7 @@ async function onUpload(e){
   }catch(err){msgs.push('transcript could not be read');}
  }
  if(vid){
-  S.blob=vid;S.blobSrc='upload';showReplay();
+  S.blob=vid;S.blobSrc='upload';showReplay();setTimeout(autoSave,800);
   const r=$('#replay');r.onloadedmetadata=()=>{if(!gotDur&&isFinite(r.duration)&&r.duration>0){S.secs=r.duration;$('#clock').textContent=fmt(S.secs);}};
   msgs.unshift('video ('+(vid.size/1048576).toFixed(1)+' MB)');
  }
@@ -528,7 +528,7 @@ async function review(){
   $('#reviewBtn').disabled=false;
   showErr(e?.code==='bad_key'?'Anthropic rejected the API key. Check it under My profile.':e?.code==='not_granted'?'You declined access to Claude for this page, so the panel cannot run.':e?.code==='rate_limited'?'Too many reviews in a short time. Wait a minute and try again.':'The review did not come back properly. Try again.');return;
  }
- const sess={at:Date.now(),mode:$('#qMode').value,q:S.q,transcript:t,metrics:m,result:r,video:null};
+ const sess={at:S.cur?.at||Date.now(),mode:S.cur?.mode||$('#qMode').value,q:S.q,transcript:t,metrics:m,result:r,video:S.cur?.video||null};
  renderResult(sess);
  $('#reviewBtn').disabled=false;
  save(sess);
@@ -542,6 +542,11 @@ function memCard(p){
  ${p.fixes?.length?'<div class="lbl">Fix</div><ul>'+p.fixes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div>`;
 }
 function renderResult(s,opts={}){
+ if(!s.result&&opts.withQ){
+  $('#results').hidden=false;
+  $('#resBody').innerHTML='<div class="muted small">'+esc(new Date(s.at).toLocaleString())+' · '+esc((MODES[s.mode]||MODES.interview).label)+' · not reviewed yet</div><h2 style="font-size:22px;margin:6px 0 16px">'+esc(s.q?.[1]||'')+'</h2>'+(opts.video?'<video src="'+esc(opts.video)+'" controls playsinline style="width:100%;max-width:720px;border-radius:14px;background:#000"></video>':'<p class="muted">No video was saved for this recording.</p>')+(s.transcript?'<h3 style="margin-top:18px">Transcript</h3><p class="better">'+esc(s.transcript)+'</p>':'');
+  return;
+ }
  const r=s.result||{},m=s.metrics||{};
  $('#results').hidden=false;
  $('#resBody').innerHTML=`
@@ -572,7 +577,7 @@ async function save(sess){
  if(!S.db){note('Not saved: storage is not available in this view.');return;}
  const id='s'+sess.at;
  try{
-  if(S.blob&&S.assets){
+  if(S.blob&&S.assets&&!sess.video){
    if(S.blob.size<=32*1048576){note('Saving your video…');const a=await S.assets.upload(S.blob);sess.video=a.id;}
    else note('Video is over 32 MB, so only the feedback is saved.');
   }
@@ -586,11 +591,12 @@ function renderHistory(){
  const tr=$('#trend'),ls=$('#sessList');
  if(!L.length){tr.hidden=true;ls.innerHTML='<div class="empty"><h3>No sessions yet</h3><p class="muted">Answer a question and send it to the review panel. Each session, with its video and scores, will be saved here.</p><a href="#practice"><button class="pri">Start practising</button></a></div>';$('#histSum').textContent='Your saved practice sessions, newest first.';return;}
  tr.hidden=false;
- const asc=[...L].reverse().slice(-30);
+ const asc=[...L].filter(s=>s.result).reverse().slice(-30);
  tr.innerHTML=asc.map((s,i)=>{const v=s.result?.overall??0;return '<div'+(i===asc.length-1?' class="last"':'')+' style="height:'+Math.max(4,v*1.3)+'px" title="'+esc(new Date(s.at).toLocaleDateString())+'"><span>'+esc(v)+'</span></div>';}).join('');
- const avg=Math.round(L.reduce((a,s)=>a+(s.result?.overall||0),0)/L.length);
- $('#histSum').textContent=L.length+' sessions · average score '+avg+' · latest '+(L[0].result?.overall??'–');
- ls.innerHTML=L.map((s,i)=>'<div class="sess"><div class="sc">'+esc(s.result?.overall??'–')+'</div><div><div class="q">'+esc(s.q?.[1]||'')+'</div><div class="small muted">'+esc(new Date(s.at).toLocaleString())+' · '+esc((MODES[s.mode]||MODES.interview).label)+' · '+esc(s.q?.[0]||'')+' · '+esc(s.result?.verdict||'')+(s.video?' · video':'')+'</div></div><button data-i="'+i+'">Open</button></div>').join('');
+ const RV=L.filter(s=>s.result);const avg=RV.length?Math.round(RV.reduce((a,s)=>a+(s.result.overall||0),0)/RV.length):'–';
+ $('#histSum').textContent=L.length+' recordings · '+RV.length+' reviewed · average score '+avg+(RV[0]?' · latest '+RV[0].result.overall:'');
+ ls.innerHTML=L.map((s,i)=>'<div class="sess"><div class="sc">'+esc(s.result?.overall??'–')+'</div><div><div class="q">'+esc(s.q?.[1]||'')+'</div><div class="small muted">'+esc(new Date(s.at).toLocaleString())+' · '+esc((MODES[s.mode]||MODES.interview).label)+' · '+esc(s.q?.[0]||'')+' · '+esc(s.result?s.result.verdict||'':'Not reviewed')+(s.video?' · video':'')+'</div></div><div class="row" style="gap:6px">'+(s.video?'<button data-d="'+i+'">Download</button>':'')+'<button data-i="'+i+'">Open</button></div></div>').join('');
+ ls.querySelectorAll('button[data-d]').forEach(b=>b.onclick=async()=>{const s=L[+b.dataset.d];const u=await videoURL(s.video);if(!u){b.textContent='Not found';return;}const a=document.createElement('a');a.href=u;const d=new Date(s.at),p=n=>String(n).padStart(2,'0');a.download='practice-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.webm';document.body.appendChild(a);a.click();a.remove();});
  ls.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const s=L[+b.dataset.i];videoURL(s.video).then(u=>renderResult(s,{withQ:true,video:u}));$('#results').scrollIntoView({behavior:'smooth'});});
 }
 
@@ -612,7 +618,7 @@ $('#upload').onchange=onUpload;
 $('#startBtn').onclick=start;
 $('#stopBtn').onclick=stop;
 $('#reviewBtn').onclick=review;
-$('#resetBtn').onclick=()=>{$('#trans').value='';$('#partial').textContent='';S.blob=null;S.secs=0;$('#clock').textContent='0:00';$('#replay').hidden=true;$('#upload').value='';if(S.stream){$('#live').hidden=false;}else $('#ph').hidden=false;$('#results').hidden=true;$('#reviewBtn').disabled=true;};
+$('#resetBtn').onclick=()=>{S.cur=null;$('#trans').value='';$('#partial').textContent='';S.blob=null;S.secs=0;$('#clock').textContent='0:00';$('#replay').hidden=true;$('#upload').value='';if(S.stream){$('#live').hidden=false;}else $('#ph').hidden=false;$('#results').hidden=true;$('#reviewBtn').disabled=true;};
 $('#speakQ').onclick=()=>{if(!S.tts){$('#speakQ').textContent='Voice not available';return;}S.tts.speak(S.q[1],{voice:'airy'}).catch(()=>{});};
 $('#genQ').onclick=async()=>{
  if(!aiKey()){location.hash='#profile';$('#keyMsg').textContent='Add your Anthropic API key to use AI-written questions and the review panel.';return;}
@@ -676,6 +682,14 @@ S.db.collection('sessions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.ses
 $('#apiKey').value=aiKey()?'••••••••••••':'';$('#model').value=aiModel();
 $('#saveKey').onclick=()=>{const v=$('#apiKey').value.trim();try{if(v&&!v.startsWith('••'))localStorage.setItem('ipr-key',v);localStorage.setItem('ipr-model',$('#model').value);}catch(e){}$('#apiKey').value=aiKey()?'••••••••••••':'';$('#keyMsg').textContent=aiKey()?'Saved in this browser. The review panel is ready.':'No key saved.';};
 $('#delKey').onclick=()=>{try{localStorage.removeItem('ipr-key');}catch(e){}$('#apiKey').value='';$('#keyMsg').textContent='Key removed from this browser.';};
+/* every recording is kept, reviewed or not */
+async function autoSave(){
+ if(!S.blob)return;
+ const at=Date.now();
+ S.cur={at,mode:$('#qMode').value,q:S.q,transcript:$('#trans').value.trim(),metrics:metrics($('#trans').value,S.secs||0),result:null,video:null};
+ try{if(S.blob.size<=200*1048576){const a=await S.assets.upload(S.blob);S.cur.video=a.id;}}catch(e){}
+ try{await S.db.doc('sessions/s'+at).set(S.cur);$('#camNote').textContent=S.cur.video?'Recording saved. Play it back above, or find it any time under My progress (Open or Download).':'Recording could not be stored in this browser; use Save for Claude review to download it.';}catch(e){}
+}
 /* hand-off to the claude.ai practice room */
 function dl(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 function saveForClaude(){
