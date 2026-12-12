@@ -82,6 +82,15 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(
 .conv input{width:20px;height:20px;accent-color:#101418}
 .conv select{width:auto;padding:6px 10px}
 .round{flex-basis:100%;font-weight:700}
+.meet{margin-top:10px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.mg{grid-template-columns:minmax(0,1fr)}}
+.meet input,.meet textarea{background:#fff;color:#101418;border-color:#fff}
+.meet textarea{margin-top:8px;min-height:56px;resize:vertical}
+.checks{margin-top:24px;border:2px solid var(--line);border-radius:16px;padding:18px}
+.checks.bad{border-color:#d92d20}
+.checks li{margin:8px 0}
+.checks q{font-style:italic}
 .coach{margin-top:16px;border:2px solid var(--y);border-radius:18px;padding:16px 18px}
 .chead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .chead h3{font-size:19px}
@@ -137,7 +146,20 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(
           <option value="partner">Pitch to a partner firm</option>
           <option value="board">Board or executive briefing</option>
           <option value="network">Networking introduction</option>
+          <option value="processor">Pitch to a payments firm</option>
+          <option value="meeting">Rehearse a real meeting</option>
         </select>
+      </div>
+      <div class="meet" id="meetBox" hidden>
+        <div class="mg">
+          <input id="mWho" placeholder="Who (name)" aria-label="Who you are meeting">
+          <input id="mRole" placeholder="Their role, e.g. Chief Risk Officer" aria-label="Their role">
+          <input id="mOrg" placeholder="Organisation" aria-label="Organisation">
+          <input id="mDate" type="date" aria-label="Meeting date">
+        </div>
+        <textarea id="mGoal" placeholder="What I want from this meeting (the next step I need)" aria-label="Meeting goal"></textarea>
+        <textarea id="mCtx" placeholder="What I know about them and the situation" aria-label="Background"></textarea>
+        <div class="row" style="margin-top:6px"><button id="mGen">Prepare likely questions</button><span id="mMsg" class="small"></span></div>
       </div>
       <div class="picker" style="margin-top:8px">
         <select id="qSet" aria-label="Question type"></select>
@@ -241,6 +263,10 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(
   <label for="role" style="font-weight:700;display:block;margin-top:14px">Interview target (used in Job interview mode)</label>
   <textarea id="role" style="min-height:110px"></textarea>
   <div class="row" style="margin-top:14px"><button class="pri" id="saveProf">Save profile</button><span id="profMsg" class="muted small"></span></div>
+  <h3 style="font-size:22px;margin:34px 0 6px">Company briefing (private)</h3>
+  <p class="muted">Your firm's offer, target clients, partners, prices and the rules for what you may and may not say. The AI reads it before every question, plan and review, and the claims check enforces its rules. Kept only in this browser; sent only to Anthropic with your requests. Never put client confidential information here.</p>
+  <textarea id="brief" style="min-height:200px" placeholder="Paste your briefing, or import the monthly briefing file."></textarea>
+  <div class="row" style="margin-top:10px"><button class="pri" id="saveBrief">Save briefing</button><label class="small" style="display:flex;gap:8px;align-items:center"><span>Import briefing (.txt)</span><input id="briefFile" type="file" accept=".txt,text/plain" style="width:auto;border:0;padding:0"></label><span id="briefMsg" class="muted small"></span></div>
   <h3 style="font-size:22px;margin:34px 0 6px">AI review panel</h3>
   <p class="muted">The review panel and AI-written questions use your own Anthropic API key, billed by Anthropic per use. Create one at <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>. The key is kept only in this browser on this computer and is sent only to Anthropic. Without a key, use “Save for Claude review” and upload the two files to your practice room in Claude.</p>
   <label for="apiKey" style="font-weight:700">Anthropic API key</label>
@@ -312,6 +338,27 @@ const PITCH={
   ["Networking","Someone asks, 'So what do you do?' Answer in one breath, then turn it into a conversation.","One sentence, then ask about them."],
   ["Networking","You meet a senior banker you used to work with. Re-introduce yourself and what you do now.","Warm, brief, no hard sell; plant a reason to meet again."]]
 };
+Object.assign(PITCH,{
+ fees:[
+  ["Fee conversation","'What will this cost us?' Give your fee and explain how it is built.","Fee from days and scope; say it plainly, then stop talking."],
+  ["Fee conversation","'That's well above our budget. Can you do it for half?'","Hold the rate; reduce scope or phase it instead of discounting."],
+  ["Fee conversation","'Could you start with a free assessment so we can see your work?'","No free work; offer a small paid first step with a clear output."]],
+ procOpen:[
+  ["Opening pitch","Pitch your project management and card, ATM and switching support to the head of delivery at a payment processor.","Name the delivery problems they have now: slipping go-lives, scheme certifications, new bank clients."],
+  ["Opening pitch","A processor is onboarding a new bank client next quarter. Pitch how you would de-risk the go-live.","A concrete plan: what you would own, in what weeks, and what they get."]],
+ procObj:[
+  ["Objection","'We have our own project managers. Why would we need you?'","Peak load, specialist depth, faster certification; offer a defined piece."],
+  ["Objection","'You used to work for a vendor. How do we know you're independent?'","Be direct: public information only, no conflicts, references."]],
+ meetOpen:[
+  ["Opening","Open the meeting: introduce yourself and agree its purpose in under a minute.","Thank them, state the purpose, check their agenda, then ask an opening question."],
+  ["Opening","Explain what you are proposing and why it is good for them.","Their benefit first, then what you would do and what it takes from them."]],
+ meetObj:[
+  ["Pushback","'We already have someone who covers this.'","Ask what they cover today, find the gap, offer to complement not replace."],
+  ["Pushback","'What exactly is in it for us?'","Revenue, risk reduced, time saved: in their terms, with one example."],
+  ["Pushback","'Send us something in writing and we'll get back to you.'","Agree, but secure a date and the next conversation before you leave."]],
+ meetClose:[
+  ["Closing","Close the meeting: agree a specific next step with an owner and a date.","Summarise, propose the step, confirm who and when, and who else should join."]]
+});
 const P=(role,focus)=>({role,focus});
 const PRES=P("Presence coach","on-camera presence from the frames: eye line, framing, posture, lighting, background, expression");
 const COMM=P("Communication coach","clarity, concision, pace (130–160 words per minute ideal), filler words, signposting, confident wording");
@@ -323,7 +370,7 @@ const MODES={
   panel:[P("Zara screener","an AI interviewer like micro1's: would this pass the screen? Relevance, completeness, specificity"),STRAT,P("Domain expert","banking, payments and AI governance: accuracy, depth, insight, use of the candidate's real experience"),COMM,PRES]},
  bank:{label:"Pitch to a bank",kind:"a consultant practising a spoken pitch to a bank",
   target:"Decision-makers at a Bahrain bank (CIO, Chief Risk Officer, Head of Compliance or Retail). They are busy, sceptical of consultants, and care about regulators, risk, cost and their own reputation.",
-  sets:{mix:{label:"Mixed"},open:{label:"Opening pitch",q:PITCH.bankOpen},disc:{label:"Discovery questions",q:PITCH.bankDisc},obj:{label:"Objections",q:PITCH.bankObj},close:{label:"Closing",q:PITCH.bankClose}},
+  sets:{mix:{label:"Mixed"},open:{label:"Opening pitch",q:PITCH.bankOpen},disc:{label:"Discovery questions",q:PITCH.bankDisc},obj:{label:"Objections",q:PITCH.bankObj},fees:{label:"Fee conversation",q:PITCH.fees},close:{label:"Closing",q:PITCH.bankClose}},
   panel:[P("Bank decision-maker","a bank CIO or CRO hearing this pitch: would I take a second meeting? Relevance to my problems, credibility, risk, budget logic"),SALES,STRAT,COMM,PRES]},
  partner:{label:"Pitch to a partner firm",kind:"a consultant practising a spoken pitch to a potential partner firm",
   target:"A partner or practice lead at an audit firm, certification body or strategy firm considering your firm as a subcontractor or referral partner. They care about revenue, quality, protecting their client relationships and independence rules.",
@@ -336,9 +383,24 @@ const MODES={
  network:{label:"Networking introduction",kind:"a consultant practising a short spoken introduction at a business event",
   target:"Someone met at a fintech or banking event in Bahrain: a banker, a vendor, or another consultant. The aim is to be remembered and start a conversation, not to sell.",
   sets:{mix:{label:"Mixed"},intro:{label:"Introductions",q:PITCH.netIntro}},
-  panel:[P("Person you just met","a busy professional at an event: is this memorable, is it clear what they do, would I want to keep talking or follow up?"),SALES,COMM,STRAT,PRES]}
+  panel:[P("Person you just met","a busy professional at an event: is this memorable, is it clear what they do, would I want to keep talking or follow up?"),SALES,COMM,STRAT,PRES]},
+ processor:{label:"Pitch to a payments firm",kind:"a consultant pitching project management and card, ATM and switching technical services to a payment processor or banking-technology firm",
+  target:"The head of delivery, operations or technology at a payment processor or banking-technology firm in Bahrain. Busy, delivery-focused, cost-conscious; buys specialist help when projects slip, schemes certify or new clients go live.",
+  sets:{mix:{label:"Mixed"},open:{label:"Opening pitch",q:PITCH.procOpen},obj:{label:"Objections",q:PITCH.procObj},fees:{label:"Fee conversation",q:PITCH.fees}},
+  panel:[P("Payments decision-maker","a head of delivery or CTO at a processor: does this solve a problem I have this quarter, is it credible, is the next step clear?"),SALES,P("Payments expert","25 years in cards, ATMs, switching and scheme certification: accuracy, depth and use of real delivery experience"),COMM,PRES]},
+ meeting:{label:"Rehearse a real meeting",kind:"a consultant rehearsing a specific upcoming business meeting",
+  get target(){return meetTarget();},
+  sets:{mix:{label:"Mixed"},open:{label:"Opening",q:PITCH.meetOpen},obj:{label:"Their likely pushback",q:PITCH.meetObj},close:{label:"Closing",q:PITCH.meetClose}},
+  panel:[P("The person you are meeting","the actual person described in AUDIENCE: would I agree to the next step asked for, and what would still worry me?"),P("Sales coach","a senior B2B consulting seller: was the goal achieved, was there a specific next step with an owner and a date, were objections handled without over-claiming"),STRAT,COMM,PRES]}
 };
+function meetTarget(){
+ const g=id=>($('#'+id)?.value||'').trim();
+ const who=[g('mWho'),g('mRole')&&('('+g('mRole')+')'),g('mOrg')&&('at '+g('mOrg'))].filter(Boolean).join(' ');
+ return (who?'The person you are meeting: '+who+'.':'A senior person at an organisation you want to work with.')+(g('mDate')?' Meeting date: '+g('mDate')+'.':'')+(g('mGoal')?' What the speaker wants from it: '+g('mGoal')+'.':'')+(g('mCtx')?' Background: '+g('mCtx'):'');
+}
 const curMode=()=>MODES[$('#qMode').value]||MODES.interview;
+function briefText(){try{return localStorage.getItem('ipr-brief')||'';}catch(e){return '';}}
+function aboutCtx(){const a=(S.profile.about||DEF_ABOUT||'not given').trim();const b=briefText().trim();return a+(b?'\n\nCOMPANY BRIEFING (private, authoritative for offer, prices, targets and rules):\n'+b:'');}
 const modeQs=m=>Object.values(m.sets).filter(s=>s.q).flatMap(s=>s.q);
 const ALL=()=>modeQs(curMode());
 function fillSets(){$('#qSet').innerHTML=Object.entries(curMode().sets).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v.label)+'</option>').join('');}
@@ -510,7 +572,7 @@ function prompt(q,t,m,hasImg){
  return `You are a review committee coaching ${md.kind}. Judge honestly; do not flatter. Score against what this audience would really expect.
 
 SPEAKER PROFILE:
-${S.profile.about||DEF_ABOUT}
+${aboutCtx()}
 
 AUDIENCE / TARGET:
 ${target}
@@ -531,7 +593,15 @@ Return ONLY JSON in exactly this shape:
 "panel":[{"role":"${md.panel[0].role}","score":1-10 or null,"headline":"one line","strengths":["..."],"fixes":["specific, actionable"]}, ...all 5 members in the order above],
 "top_fixes":["the three changes that would most raise the score, most important first"],
 "better_answer":"a stronger version of THIS answer, in first person, spoken style, 120-230 words (shorter for a networking introduction). Use only facts from the profile and transcript; never invent clients, results, numbers or credentials",
-"next_drill":"one specific exercise for the next practice round"}`;
+"next_drill":"one specific exercise for the next practice round",
+"checks":[{"issue":"short name of the problem","quote":"the exact words from the transcript","fix":"what to say instead"}]}
+
+CLAIMS AND INDEPENDENCE CHECK (fill "checks"; an empty array if nothing is wrong): flag every place where the speaker
+(a) says a regulator, law or standard requires something that the briefing does not say it requires;
+(b) claims a credential, certification grade, client, result or number not supported by the profile or briefing;
+(c) guarantees an outcome (for example that a client will pass certification or audit);
+(d) reveals confidential, client or former-employer information, or names clients or prices where the briefing forbids it;
+(e) breaks any rule in the briefing, including independence rules (for example offering to audit work the speaker advised on) and capacity limits.`;
 }
 function setBusy(msg){$('#results').hidden=false;$('#resBody').innerHTML='<div class="busy"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="14 40"><animateTransform attributeName="transform" type="rotate" from="0 11 11" to="360 11 11" dur="1s" repeatCount="indefinite"/></circle></svg><span>'+esc(msg)+'</span></div>';$('#results').scrollIntoView({behavior:'smooth',block:'start'});}
 function showErr(msg){$('#results').hidden=false;$('#resBody').innerHTML='<p class="err">'+esc(msg)+'</p>';}
@@ -593,6 +663,7 @@ function renderResult(s,opts={}){
   <div><h2 style="font-size:clamp(22px,2.6vw,30px);font-weight:800">${esc(r.summary||'')}</h2>
    <div class="metrics"><div><b>${fmt(m.secs||0)}</b>length</div><div><b>${esc(m.words??'–')}</b>words</div><div><b>${esc(m.wpm??'–')}</b>words / min</div><div><b>${esc(m.fillers??'–')}</b>filler words</div></div></div>
  </div>
+ ${Array.isArray(r.checks)?'<div class="checks'+(r.checks.length?' bad':'')+'"><h3>Claims and independence check</h3>'+(r.checks.length?'<ul>'+r.checks.map(c=>'<li><b>'+esc(c.issue)+'</b>'+(c.quote?' · you said <q>'+esc(c.quote)+'</q>':'')+(c.fix?'<br>Say instead: '+esc(c.fix):'')+'</li>').join('')+'</ul>':'<p class="muted">No over-claims, independence or confidentiality issues found.</p>')+'</div>':''}
  <div class="panel">${(r.panel||[]).map(memCard).join('')}</div>
  <div class="fixes">
   <div class="box"><h3>Top three fixes</h3><ol>${(r.top_fixes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
@@ -662,7 +733,7 @@ $('#genQ').onclick=async()=>{
  const type=$('#qSet').selectedOptions[0]?.textContent||'Mixed';const md=curMode();
  try{
   const p=`Write one realistic practice prompt for: ${md.label}, type "${type}". ${md===MODES.interview?'It should be the kind an AI video screener (like micro1\'s Zara) or an ex-MBB interviewer would ask.':'Write it as a short role-play situation or a line the other person says, which the speaker must respond to out loud.'} Vary it from these: ${ALL().map(q=>q[1]).slice(0,6).join(' | ')}
-SPEAKER: ${S.profile.about||DEF_ABOUT}
+SPEAKER: ${aboutCtx()}
 AUDIENCE: ${md.target||S.profile.role||DEF_ROLE}
 Return ONLY JSON: {"category":"short label","question":"...","tip":"one-line tip on what a strong answer covers"}`;
   const r=S.sample.json?await S.sample.json(p,{modelTier:'default',cache:false}):JSON.parse((await S.sample(p,{cache:false})).text.match(/\{[\s\S]*\}/)[0]);
@@ -737,7 +808,7 @@ async function convNext(){
  const hist=S.conv.turns.map((x,i)=>'Q'+(i+1)+': '+x.q+'\nA'+(i+1)+': '+x.a).join('\n\n');
  const p=`You are playing the other side in a spoken practice session: ${md.kind}.
 YOU ARE: ${md.target||S.profile.role||DEF_ROLE}
-SPEAKER PROFILE: ${S.profile.about||DEF_ABOUT||'not given'}
+SPEAKER PROFILE: ${aboutCtx()}
 CONVERSATION SO FAR:
 ${hist}
 
@@ -767,7 +838,7 @@ $('#thinkBtn').onclick=async()=>{
  const md=curMode();
  const p=`Help a speaker prepare to answer this out loud: ${md.kind}.
 AUDIENCE: ${md.target||S.profile.role||DEF_ROLE}
-SPEAKER PROFILE: ${S.profile.about||DEF_ABOUT||'not given'}
+SPEAKER PROFILE: ${aboutCtx()}
 QUESTION: ${S.q[1]}
 ${S.testing?'WHAT THE QUESTIONER IS TESTING: '+S.testing:''}
 Build a plan the speaker can glance at while talking. Use only facts from the profile; never invent clients, numbers or credentials (write "[your example]" where they must supply one). Short lines, spoken style.
@@ -787,6 +858,37 @@ $('#notes').oninput=()=>{try{localStorage.setItem(notesKey(),$('#notes').value);
 $('#qMode').addEventListener('change',()=>{loadNotes();S.conv.turns=[];roundLabel();});
 $('#nextQ').addEventListener('click',()=>{$('#coachBody').innerHTML='<p class="muted small">Click “Help me think” for an answer plan for this question.</p>';});
 loadNotes();roundLabel();
+
+/* meeting rehearsal */
+const MF=['mWho','mRole','mOrg','mDate','mGoal','mCtx'];
+function showMeet(){$('#meetBox').hidden=$('#qMode').value!=='meeting';}
+MF.forEach(id=>{const el=$('#'+id);try{el.value=(JSON.parse(localStorage.getItem('ipr-meet')||'{}'))[id]||'';}catch(e){}el.oninput=()=>{const o={};MF.forEach(k=>o[k]=$('#'+k).value);try{localStorage.setItem('ipr-meet',JSON.stringify(o));}catch(e){}};});
+$('#qMode').addEventListener('change',showMeet);showMeet();
+$('#mGen').onclick=async()=>{
+ if(!aiKey()){$('#mMsg').textContent='Needs your API key (My profile).';return;}
+ const b=$('#mGen');b.disabled=true;$('#mMsg').textContent='Preparing…';
+ const p=`Prepare a rehearsal for this upcoming meeting.
+AUDIENCE: ${meetTarget()}
+SPEAKER PROFILE: ${aboutCtx()}
+Write the 8 questions or remarks this person is most likely to say, in their voice, in the order they would come up: two openers, four probing or sceptical ones (objections, risks, price, independence, why now), and two about next steps. Each under 40 words, with a one-line tip on what a strong reply covers.
+Return ONLY JSON: {"items":[{"phase":"Opening|Pushback|Closing","q":"...","tip":"..."}]}`;
+ try{
+  const r=await S.sample.json(p,{});
+  const it=(r.items||[]).filter(x=>x&&x.q);
+  if(it.length){
+   const by=ph=>it.filter(x=>String(x.phase).toLowerCase().startsWith(ph)).map(x=>[x.phase||'Meeting',x.q,x.tip||'']);
+   MODES.meeting.sets={mix:{label:"Mixed"},prep:{label:"Prepared for this meeting",q:it.map(x=>[x.phase||'Meeting',x.q,x.tip||''])},open:{label:"Opening",q:by('open').length?by('open'):PITCH.meetOpen},obj:{label:"Their likely pushback",q:by('push').length?by('push'):PITCH.meetObj},close:{label:"Closing",q:by('clos').length?by('clos'):PITCH.meetClose}};
+   fillSets();$('#qSet').value='prep';S.setIdx['meeting:prep']=-1;nextQ();
+   $('#mMsg').textContent=it.length+' questions ready. Tick Live conversation for a full run-through.';
+  }else $('#mMsg').textContent='Nothing came back; try again.';
+ }catch(e){$('#mMsg').textContent=e?.code==='bad_key'?'API key rejected.':'Could not prepare; try again.';}
+ b.disabled=false;
+};
+
+/* company briefing */
+$('#brief').value=briefText();
+$('#saveBrief').onclick=()=>{try{localStorage.setItem('ipr-brief',$('#brief').value);$('#briefMsg').textContent='Saved in this browser.';}catch(e){$('#briefMsg').textContent='Could not save.';}};
+$('#briefFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const t=await f.text();$('#brief').value=t;localStorage.setItem('ipr-brief',t);$('#briefMsg').textContent='Imported '+f.name+' ('+t.length.toLocaleString()+' characters) and saved.';}catch(err){$('#briefMsg').textContent='Could not read that file.';}e.target.value='';};
 
 /* every recording is kept, reviewed or not */
 async function autoSave(){
